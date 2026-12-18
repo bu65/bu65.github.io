@@ -4,16 +4,16 @@
 
 # Site
 title: 不倒莓
-subtitle: ''
-description: ''
-keywords:
+subtitle: '星辰大海 · 赛博樱花 · 不倒莓的奇幻花园'
+description: '不倒莓的个人博客，记录代码、折腾、奇思妙想与美好瞬间。'
+keywords: Hexo, Butterfly, 不倒莓, 博客, 技术笔记
 author: budaomei
 language: zh-CN
 timezone: Asia/Shanghai
 
 # URL
 ## Set your site url here. For example, if you use GitHub Page, set url as 'https://username.github.io/project'
-url: https://bu65.github.io
+url: https://blog.wmlove.eu.org
 permalink: :year/:month/:day/:title/
 permalink_defaults:
 pretty_urls:
@@ -102,3 +102,10 @@ theme: butterfly
 ## Docs: https://hexo.io/docs/one-command-deployment
 deploy:
   type: ''
+
+# Local Search (hexo-generator-searchdb)
+search:
+  path: search.xml
+  field: post
+  content: true
+  format: html

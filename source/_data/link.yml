@@ -1,0 +1,19 @@
+- class_name: 🍓 技术框架与推荐
+  class_desc: 驱动不倒莓星舰的核心引擎与工具
+  link_list:
+    - name: Hexo
+      link: https://hexo.io/zh-cn/
+      avatar: /img/cover-aurora.jpg
+      descr: 快速、简洁且高效的博客框架
+    - name: Butterfly
+      link: https://butterfly.js.org/
+      avatar: /img/butterfly-icon.png
+      descr: 颜值超高、功能丰富的 Hexo 主题
+    - name: GitHub
+      link: https://github.com/bu65
+      avatar: /img/avatar.jpg
+      descr: 不倒莓的 GitHub 主页
+    - name: Cloudflare
+      link: https://www.cloudflare.com/
+      avatar: /img/cover-cyber-night.jpg
+      descr: 全球 DNS 与边缘网络加速服务
