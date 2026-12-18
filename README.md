@@ -1,6 +1,6 @@
 # 不倒莓 (Hexo + Butterfly)
 
-基于 [Hexo](https://hexo.io/) 与 [Butterfly](https://butterfly.js.org/) 主题的个人博客，通过 GitHub Actions 自动构建并部署至 GitHub Pages（<https://bu65.github.io/>）。
+基于 [Hexo](https://hexo.io/) 与 [Butterfly](https://butterfly.js.org/) 主题的个人博客，通过 GitHub Actions 自动构建并部署至 GitHub Pages（<https://blog.wmlove.eu.org/>）。
 
 ## 日常写作与自动发布
 
