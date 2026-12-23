@@ -109,3 +109,7 @@ search:
   field: post
   content: true
   format: html
+
+# Markdown Renderer (keep Typora-style $$ math blocks free of <br> tags)
+marked:
+  breaks: false
