@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta id="themeColorMeta" name="theme-color" content="#f4f6fa" />
+  <title>不倒莓导航 · 个人自动收藏夹</title>
+  <meta name="description" content="不倒莓的个人自动导航页，基于 links.md 自动渲染，支持实时检索、本地热度排序、置顶收藏、浏览器书签导入与深浅色自适应。" />
+  <link rel="icon" href="/img/avatar.jpg" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+  <script>
+    (function () {
+      var saved = localStorage.getItem('nav_theme');
+      var preferDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = saved || (preferDark ? 'dark' : 'light');
+      if (theme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        var meta = document.getElementById('themeColorMeta');
+        if (meta) meta.setAttribute('content', '#0b1120');
+      }
+    })();
+  </script>
+</head>
+<body>
+  <!-- Mobile Top Header -->
+  <header class="mobile-header" id="mobileHeader">
+    <a class="mobile-brand" href="#top" id="mobileBrandLink">
+      <img class="brand-avatar" src="/img/avatar.jpg" alt="不倒莓头像" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';" />
+      <span class="brand-avatar-fallback" style="display:none;"><i class="ri-compass-3-line"></i></span>
+      <span id="mobileSiteName">不倒莓导航</span>
+    </a>
+    <div class="mobile-header-actions">
+      <a class="icon-btn" href="/" aria-label="返回博客首页" title="返回博客首页">
+        <i class="ri-home-4-line"></i>
+      </a>
+      <button class="icon-btn" id="mobileMenuBtn" type="button" aria-label="打开分类菜单" aria-expanded="false">
+        <i class="ri-menu-3-line"></i>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+
+  <!-- Left Sidebar -->
+  <aside class="sidebar" id="sidebar" aria-label="导航分类目录">
+    <div class="sidebar-header">
+      <a class="brand-link" href="#top" id="sidebarBrandLink">
+        <img class="brand-avatar" src="/img/avatar.jpg" alt="不倒莓头像" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';" />
+        <span class="brand-avatar-fallback" style="display:none;"><i class="ri-compass-3-line"></i></span>
+        <span class="brand-text" id="sidebarSiteName">不倒莓导航</span>
+      </a>
+      <a class="home-pill" href="/" title="返回不倒莓博客" aria-label="返回不倒莓博客">
+        <i class="ri-home-4-line"></i>
+        <span>博客</span>
+      </a>
+    </div>
+
+    <nav class="nav-menu" id="navMenu" aria-label="页面分类跳转"></nav>
+
+    <div class="sidebar-footer">
+      <div class="uptime-row" id="uptimeDisplay" title="网站稳定运行时长">
+        <i class="ri-pulse-line"></i>
+        <span>计算运行时间中…</span>
+      </div>
+      <div class="sidebar-meta-row">
+        <span class="version-badge" id="versionBadge">v1.0</span>
+        <span class="copyright-mini">© <span id="currentYear">2026</span> 不倒莓</span>
+        <button class="sidebar-manage-btn" id="sidebarManageBtn" type="button" title="导入书签 / 导出 links.md">
+          <i class="ri-database-2-line"></i>
+          <span>数据</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Scrollable Main Viewport -->
+  <main class="main-viewport" id="mainViewport">
+    <div id="top"></div>
+
+    <!-- Hero Banner -->
+    <section class="banner" aria-label="搜索与导航切换">
+      <div class="banner-inner">
+        <h1 class="banner-title" id="bannerTitle">不倒莓的收藏夹</h1>
+        <p class="banner-subtitle" id="bannerSubtitle">个人常用站点与效率工具聚合</p>
+
+        <!-- Search Bar with Engine Selector -->
+        <div class="search-bar" id="searchBar">
+          <button class="engine-btn" id="engineBtn" type="button" aria-label="切换搜索引擎" title="点击切换搜索范围或外部搜索引擎">
+            <i class="ri-search-line" id="engineIcon"></i>
+            <span id="engineLabel">站内</span>
+            <i class="ri-arrow-down-s-line engine-caret"></i>
+          </button>
+          <div class="engine-dropdown" id="engineDropdown" role="menu" aria-hidden="true"></div>
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="搜索站点、描述、标签或网址…"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="搜索导航内容"
+          />
+          <button class="search-clear" id="searchClearBtn" type="button" aria-label="清空搜索" hidden>
+            <i class="ri-close-line"></i>
+          </button>
+          <kbd class="search-kbd" id="searchKbd" title="按 / 或 Ctrl+K 快速搜索">/</kbd>
+        </div>
+
+        <!-- Announcement Ticker -->
+        <div class="notice-bar" id="noticeBar" aria-live="polite">
+          <i class="ri-notification-3-line notice-icon" aria-hidden="true"></i>
+          <div class="notice-viewport">
+            <div class="notice-track" id="noticeTrack">
+              <div class="notice-item">正在加载 links.md…</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic Segmented Tab Switcher -->
+        <div class="tab-container" id="tabContainer" role="tablist" aria-label="导航视图切换"></div>
+      </div>
+    </section>
+
+    <!-- Local Draft Notice Banner -->
+    <div class="draft-banner" id="draftBanner" hidden>
+      <div class="draft-banner-inner">
+        <div class="draft-info">
+          <i class="ri-draft-line"></i>
+          <span>当前正在展示浏览器本地编辑草稿，导出替换 <code>source/nav/links.md</code> 并提交即可同步到全端。</span>
+        </div>
+        <div class="draft-actions">
+          <button class="btn btn-sm btn-primary" id="draftCopyBtn" type="button">
+            <i class="ri-file-copy-line"></i> 复制 Markdown
+          </button>
+          <button class="btn btn-sm btn-ghost" id="draftDownloadBtn" type="button">
+            <i class="ri-download-2-line"></i> 下载 links.md
+          </button>
+          <button class="btn btn-sm btn-danger-ghost" id="draftResetBtn" type="button">
+            <i class="ri-refresh-line"></i> 还原线上
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Cards Content -->
+    <div class="content-area" id="contentArea">
+      <div class="loading-state" id="loadingState">
+        <div class="spinner" aria-hidden="true"></div>
+        <p>正在解析 <code>links.md</code>…</p>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p class="footer-copy">
+        版权所有 © <span id="footerYear">2026</span> 不倒莓 ·
+        <a href="/">返回博客</a> ·
+        <a href="./links.md" target="_blank" rel="noopener noreferrer">查看源 links.md</a>
+      </p>
+      <p class="footer-sub">
+        数据由纯 Markdown 自动渲染 · 本页已收录 <strong id="totalLinksCount">0</strong> 个站点 ·
+        个人累计访问 <strong id="totalClicksCount">0</strong> 次
+      </p>
+    </footer>
+  </main>
+
+  <!-- Floating Action Buttons -->
+  <div class="fab-container" aria-label="快捷操作按钮">
+    <button class="fab-btn" id="fabEditBtn" type="button" title="管理与编辑卡片" aria-label="管理与编辑卡片">
+      <i class="ri-edit-box-line"></i>
+    </button>
+    <button class="fab-btn" id="fabGuideBtn" type="button" title="Markdown 语法指南与更新日志" aria-label="语法指南与更新日志">
+      <i class="ri-history-line"></i>
+    </button>
+    <button class="fab-btn" id="fabThemeBtn" type="button" title="切换深色/浅色模式" aria-label="切换深色或浅色模式">
+      <i class="ri-moon-line" id="themeIcon"></i>
+    </button>
+    <button class="fab-btn fab-top" id="fabTopBtn" type="button" title="返回顶部" aria-label="返回顶部">
+      <svg class="progress-ring" viewBox="0 0 44 44" aria-hidden="true">
+        <circle class="progress-ring__bg" cx="22" cy="22" r="20"></circle>
+        <circle class="progress-ring__circle" id="progressRingCircle" cx="22" cy="22" r="20"></circle>
+      </svg>
+      <i class="ri-arrow-up-line"></i>
+    </button>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Modal: Add / Edit Link -->
+  <div class="modal-overlay" id="linkModal" role="dialog" aria-modal="true" aria-labelledby="linkModalTitle" hidden>
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 class="modal-title" id="linkModalTitle">新增导航卡片</h2>
+        <button class="modal-close" type="button" data-close-modal="linkModal" aria-label="关闭窗口">
+          <i class="ri-close-line"></i>
+        </button>
+      </div>
+      <form class="modal-body" id="linkForm">
+        <input type="hidden" id="editLinkId" />
+        <div class="form-grid-2">
+          <label class="form-field">
+            <span>所属标签页</span>
+            <select id="fieldTab" required></select>
+          </label>
+          <label class="form-field">
+            <span>所属分类（可直接输入新分类）</span>
+            <input type="text" id="fieldCategory" list="categorySuggestions" placeholder="如：AI 与智能体" required />
+            <datalist id="categorySuggestions"></datalist>
+          </label>
+        </div>
+        <div class="form-grid-2">
+          <label class="form-field">
+            <span>站点名称</span>
+            <input type="text" id="fieldTitle" placeholder="如：GitHub" required />
+          </label>
+          <label class="form-field">
+            <span>标签徽章（可选）</span>
+            <input type="text" id="fieldTag" placeholder="如：常用 / 开源" />
+          </label>
+        </div>
+        <label class="form-field">
+          <span>目标链接 URL</span>
+          <input type="url" id="fieldUrl" placeholder="https://example.com" required />
+        </label>
+        <label class="form-field">
+          <span>一句话简介（可选）</span>
+          <input type="text" id="fieldDesc" placeholder="简短描述网站用途，方便关键词搜索" />
+        </label>
+        <div class="form-grid-2">
+          <label class="form-field">
+            <span>自定义图标 URL（留空自动获取 Favicon）</span>
+            <input type="text" id="fieldIcon" placeholder="/img/avatar.jpg 或 https://..." />
+          </label>
+          <label class="form-field checkbox-field">
+            <span>点击行为</span>
+            <div class="checkbox-wrap">
+              <input type="checkbox" id="fieldCopy" />
+              <span>点击卡片改为一键复制链接</span>
+            </div>
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" type="button" data-close-modal="linkModal">取消</button>
+          <button class="btn btn-primary" type="submit">保存卡片</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Data Management (Bookmark Import & Markdown Export) -->
+  <div class="modal-overlay" id="dataModal" role="dialog" aria-modal="true" aria-labelledby="dataModalTitle" hidden>
+    <div class="modal-box modal-box-lg">
+      <div class="modal-header">
+        <h2 class="modal-title" id="dataModalTitle">数据管理 · 书签导入与 Markdown 导出</h2>
+        <button class="modal-close" type="button" data-close-modal="dataModal" aria-label="关闭窗口">
+          <i class="ri-close-line"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="data-section">
+          <h3><i class="ri-bookmark-3-line"></i> 导入浏览器书签或本地 links.md</h3>
+          <p class="data-hint">支持 Chrome / Edge / Firefox / Safari 导出的 <code>bookmarks.html</code>（自动按文件夹建分类），也支持直接导入 <code>.md</code> 导航文件。</p>
+          <div class="data-actions-row">
+            <label class="btn btn-primary file-trigger">
+              <i class="ri-upload-2-line"></i> 导入浏览器书签 (.html)
+              <input type="file" id="importBookmarksInput" accept=".html,.htm" hidden />
+            </label>
+            <label class="btn btn-ghost file-trigger">
+              <i class="ri-markdown-line"></i> 导入 Markdown (.md)
+              <input type="file" id="importMdInput" accept=".md,.markdown,.txt" hidden />
+            </label>
+            <button class="btn btn-danger-ghost" id="resetDataBtn" type="button">
+              <i class="ri-refresh-line"></i> 还原线上 links.md
+            </button>
+          </div>
+        </div>
+
+        <div class="data-section">
+          <div class="data-section-head">
+            <h3><i class="ri-file-code-line"></i> 实时生成的 links.md</h3>
+            <div class="data-actions-row">
+              <button class="btn btn-sm btn-primary" id="copyMdBtn" type="button">
+                <i class="ri-file-copy-line"></i> 一键复制
+              </button>
+              <button class="btn btn-sm btn-ghost" id="downloadMdBtn" type="button">
+                <i class="ri-download-2-line"></i> 下载 links.md
+              </button>
+            </div>
+          </div>
+          <textarea id="mdPreviewArea" class="md-preview-area" readonly spellcheck="false" aria-label="生成的 links.md 内容"></textarea>
+        </div>
+
+        <div class="data-section data-section-inline">
+          <div>
+            <h3><i class="ri-fire-line"></i> 本地偏好数据</h3>
+            <p class="data-hint">点击热度与置顶收藏仅保存在你的当前浏览器中。</p>
+          </div>
+          <button class="btn btn-sm btn-danger-ghost" id="clearStatsBtn" type="button">
+            <i class="ri-delete-bin-line"></i> 清空热度与置顶
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Guide & Changelog -->
+  <div class="modal-overlay" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle" hidden>
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 class="modal-title" id="guideModalTitle">使用指南与更新日志</h2>
+        <button class="modal-close" type="button" data-close-modal="guideModal" aria-label="关闭窗口">
+          <i class="ri-close-line"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="subtab-bar">
+          <button class="subtab-btn active" type="button" data-guide-tab="syntax">Markdown 写法</button>
+          <button class="subtab-btn" type="button" data-guide-tab="changelog">更新日志</button>
+        </div>
+
+        <div class="guide-pane" id="guidePaneSyntax">
+          <p class="data-hint">只需编辑仓库中的 <code>source/nav/links.md</code> 并提交，GitHub Actions 就会自动重新构建并发布最新导航：</p>
+          <pre class="code-snippet"><code>&lt;!-- tab: 常用导航 | icon: ri-compass-3-line --&gt;
+
+## AI 与智能体 {icon: ri-sparkling-2-line}
+- [ChatGPT](https://chatgpt.com) | 对话助手 | tag: 热门
+- [最简写法](https://example.com)</code></pre>
+          <ul class="guide-list">
+            <li><strong>自动图标</strong>：不写 <code>icon:</code> 时自动获取站点 Favicon，加载失败自动生成字母徽章。</li>
+            <li><strong>点击复制模式</strong>：在标签或单条加上 <code>copy: true</code>，点击卡片即可复制链接（右上角仍可直接打开）。</li>
+            <li><strong>快捷键</strong>：任意位置按 <code>/</code> 或 <code>Ctrl/Cmd + K</code> 立即聚焦搜索，<code>Esc</code> 清空。</li>
+          </ul>
+        </div>
+
+        <div class="guide-pane" id="guidePaneChangelog" hidden>
+          <div class="timeline">
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-date">2026 · v1.0</div>
+              <div class="timeline-content">
+                <strong>Markdown 驱动个人自动导航上线</strong>
+                <p>参考 ddgksf2013.top 极简布局，全面升级为 <code>links.md</code> 单源驱动；新增多引擎检索、本地热度排行与置顶、浏览器书签导入、可视化增删改与一键导出 Markdown。</p>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-date">细节优化</div>
+              <div class="timeline-content">
+                <strong>暗黑模式与移动端体验增强</strong>
+                <p>适配深色磨砂搜索框、自动多源 Favicon 容错回退、移动端防悬浮按钮遮挡布局与平滑阅读进度环。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
